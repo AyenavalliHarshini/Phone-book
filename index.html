@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Phone Book</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #e0f7fa, #fce4ec);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .contact-form input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .contact-form button {
+            padding: 10px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .contact-form button:hover {
+            background-color: #0056b3;
+        }
+
+        .contact-list {
+            margin-top: 20px;
+        }
+
+        .contact-card {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.05);
+        }
+
+        .contact-card h3 {
+            margin: 0 0 10px;
+        }
+
+        .contact-card p {
+            margin: 5px 0;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📒 My Phone Book</h1>
+
+        <form class="contact-form">
+            <input type="text" placeholder="Name" required>
+            <input type="text" placeholder="Phone Number" required>
+            <input type="email" placeholder="Email">
+            <input type="text" placeholder="Address">
+            <button type="submit">Add Contact</button>
+        </form>
+
+        <div class="contact-list">
+            <h2>Saved Contacts</h2>
+            <!-- Contacts will appear here -->
+        </div>
+    </div>
+
+    <script>
+        const form = document.querySelector(".contact-form");
+        const contactList = document.querySelector(".contact-list");
+
+        // Load contacts from localStorage
+        window.addEventListener("DOMContentLoaded", () => {
+            const savedContacts = JSON.parse(localStorage.getItem("contacts")) || [];
+            savedContacts.forEach(contact => {
+                addContactToPage(contact);
+            });
+        });
+
+        // Add contact on form submit
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const contact = {
+                name: form.elements[0].value,
+                phone: form.elements[1].value,
+                email: form.elements[2].value,
+                address: form.elements[3].value
+            };
+
+            addContactToPage(contact);
+            saveContact(contact);
+            form.reset();
+        });
+
+        // Add contact to the page
+        function addContactToPage(contact) {
+            const card = document.createElement("div");
+            card.className = "contact-card";
+            card.innerHTML = `
+                <h3>${contact.name}</h3>
+                <p>📞 ${contact.phone}</p>
+                <p>📧 ${contact.email}</p>
+                <p>🏠 ${contact.address}</p>
+                <button class="delete-btn">Delete</button>
+            `;
+            contactList.appendChild(card);
+        }
+
+        // Save contact to localStorage
+        function saveContact(contact) {
+            const contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+            contacts.push(contact);
+            localStorage.setItem("contacts", JSON.stringify(contacts));
+        }
+
+        // Delete contact
+        contactList.addEventListener("click", function (e) {
+            if (e.target.classList.contains("delete-btn")) {
+                const card = e.target.parentElement;
+                const name = card.querySelector("h3").textContent;
+
+                // Remove from localStorage
+                let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+                contacts = contacts.filter(c => c.name !== name);
+                localStorage.setItem("contacts", JSON.stringify(contacts));
+
+                // Remove from page
+                card.remove();
+            }
+        });
+    </script>
+</body>
+</html>
+
